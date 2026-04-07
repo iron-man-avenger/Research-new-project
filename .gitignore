@@ -1,0 +1,23 @@
+# Environment / API Keys - NEVER commit these
+.env
+
+# GraphRAG output (large data files)
+output/
+cache/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environment
+.venv/
+venv/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mental Health Support | Chat</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Warm sunset meditation theme */
+            --bg-start: #ff754a;
+            --bg-mid: #d14d24;
+            --bg-end: #1a0804;
+            
+            --accent-light: #ffffff;
+            --text-main: #ffffff;
+            --text-muted: rgba(255,255,255,0.6);
+            --bubble-user: rgba(255, 255, 255, 0.12);
+            --bubble-bot: rgba(0, 0, 0, 0.3);
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            margin: 0;
+            height: 100vh;
+            background: radial-gradient(circle at 50% 20%, var(--bg-start) 0%, var(--bg-mid) 40%, var(--bg-end) 90%);
+            font-family: 'Inter', sans-serif;
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Top Header Navigation */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px 32px;
+            z-index: 10;
+        }
+
+        .menu-icon, .nav-btn {
+            background: none;
+            border: none;
+            color: var(--text-main);
+            cursor: pointer;
+            opacity: 0.8;
+            transition: opacity 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+        }
+
+        .menu-icon:hover, .nav-btn:hover {
+            opacity: 1;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: var(--text-main);
+            background: rgba(255,255,255,0.1);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+            border: 1px solid var(--border);
+        }
+
+        .nav-link:hover {
+            background: rgba(255,255,255,0.15);
+            transform: translateY(-1px);
+        }
+
+        /* Main Chat Area */
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+            box-sizing: border-box;
+        }
+
+        /* Initial Greeting State */
+        .greeting-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            transition: opacity 0.3s;
+            padding: 0 20px 120px 20px; /* Space for input */
+            box-sizing: border-box;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 500;
+            margin: 0 0 8px 0;
+            text-align: center;
+        }
+
+        .wave {
+            display: inline-block;
+            animation: wave 2.5s infinite;
+            transform-origin: 70% 70%;
+        }
+
+        @keyframes wave {
+            0% { transform: rotate( 0.0deg) }
+            10% { transform: rotate(14.0deg) }  
+            20% { transform: rotate(-8.0deg) }
+            30% { transform: rotate(14.0deg) }
+            40% { transform: rotate(-4.0deg) }
+            50% { transform: rotate(10.0deg) }
+            60% { transform: rotate( 0.0deg) }  
+            100% { transform: rotate( 0.0deg) }
+        }
+
+        h2 {
+            font-size: 1.75rem;
+            font-weight: 400;
+            color: var(--text-muted);
+            margin: 0 0 40px 0;
+            text-align: center;
+        }
+
+        /* Suggestion Chips - fused pill layout */
+        .chips-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 50px;
+            padding: 6px;
+            gap: 2px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            width: fit-content;
+            max-width: 100%;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .chip {
+            background: transparent;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 40px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .chip:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+        }
+
+        .chip:first-child {
+            background: #ffffff;
+            color: #111;
+        }
+        .chip:first-child svg {
+            stroke: #111;
+        }
+
+        .chip svg {
+            opacity: 0.8;
+            transition: stroke 0.3s;
+        }
+
+        /* Active Chat Messages */
+        .chat-messages {
+            display: none; /* Shown when chat starts */
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0; bottom: 0; left: 0; right: 0;
+            overflow-y: auto;
+            padding: 20px 20px 120px 20px; /* Bottom padding to ensure last message clears the sticky input */
+            box-sizing: border-box;
+            flex-direction: column;
+            gap: 24px;
+            scrollbar-width: none; /* Firefox */
+        }
+
+        /* Custom Scrollbar - Invisible */
+        .chat-messages::-webkit-scrollbar { 
+            display: none; /* Chrome, Safari and Opera */
+        }
+
+        .message-row {
+            display: flex;
+            width: 100%;
+        }
+
+        .message-row.user {
+            justify-content: flex-end;
+        }
+
+        .message-row.assistant {
+            justify-content: flex-start;
+        }
+
+        .message-bubble {
+            max-width: 80%;
+            padding: 16px 20px;
+            border-radius: 24px;
+            font-size: 1rem;
+            line-height: 1.5;
+            word-wrap: break-word;
+            position: relative;
+        }
+
+        .message-row.user .message-bubble {
+            background: var(--bubble-user);
+            border-bottom-right-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(16px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .message-row.assistant .message-bubble {
+            background: var(--bubble-bot);
+            border: 1px solid var(--border);
+            border-bottom-left-radius: 6px;
+            backdrop-filter: blur(16px);
+        }
+
+        /* Skeleton Loading Indicator with Dynamic Text */
+        .skeleton-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+            min-width: 250px;
+            padding: 4px;
+        }
+        .skeleton-line {
+            height: 14px;
+            border-radius: 8px;
+            background: linear-gradient(90deg, rgba(255,255,255,0.05) 25%, rgba(255,255,255,0.15) 50%, rgba(255,255,255,0.05) 75%);
+            background-size: 200% 100%;
+            animation: skeleton-shimmer 2.5s infinite linear;
+        }
+        .skeleton-line.short { width: 50%; }
+        .skeleton-line.medium { width: 80%; }
+        
+        .status-text {
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.6);
+            margin-bottom: 4px;
+            font-style: italic;
+            transition: opacity 0.5s ease;
+        }
+
+        @keyframes skeleton-shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* Bottom Input Form */
+        .input-wrapper {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            width: 100%;
+            padding: 20px 20px 32px 20px;
+            box-sizing: border-box;
+            background: transparent;
+            z-index: 100;
+        }
+
+        form {
+            display: flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50px;
+            padding: 6px 12px;
+            backdrop-filter: blur(25px);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            transition: background 0.3s, border-color 0.3s;
+        }
+
+        form:focus-within {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .attach-btn {
+            background: rgba(255,255,255,0.05);
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            width: 36px; height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: color 0.2s, background 0.2s;
+        }
+
+        .attach-btn:hover { 
+            color: var(--text-main); 
+            background: rgba(255,255,255,0.1);
+        }
+
+        input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            padding: 10px 16px;
+            outline: none;
+        }
+
+        input::placeholder {
+            color: rgba(255,255,255,0.5);
+        }
+
+        .send-btn {
+            background: #ffffff;
+            color: #111;
+            border: none;
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            transition: transform 0.2s, background 0.2s;
+            flex-shrink: 0;
+            margin-left: 6px;
+        }
+
+        .send-btn:hover {
+            transform: scale(1.05);
+            background: rgba(255,255,255,0.9);
+        }
+
+        .send-btn:disabled {
+            background: rgba(255,255,255,0.1);
+            color: rgba(255,255,255,0.3);
+            box-shadow: none;
+            cursor: not-allowed;
+            transform: none;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <button class="menu-icon" aria-label="Menu">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+        </button>
+        <a href="graph.html" class="nav-link">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+            Mental Health Resources
+        </a>
+    </header>
+
+    <main>
+        <!-- Initial Greeting State -->
+        <div class="greeting-container" id="greetingContainer">
+            <h1>Hello there<span class="wave">👋</span></h1>
+            <h2>How are you feeling today?</h2>
+            
+            <div class="chips-container">
+                <button class="chip" onclick="submitQuery('I am feeling very anxious recently.')">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                    I'm feeling anxious
+                </button>
+                <button class="chip" onclick="submitQuery('How can I sleep better at night?')">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                    Help me sleep better
+                </button>
+                <button class="chip" onclick="submitQuery('I need some techniques to calm my mind.')">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20"></path><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                    Calm my mind
+                </button>
+                <button class="chip" onclick="submitQuery('I am feeling completely overwhelmed right now.')">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                    I feel overwhelmed
+                </button>
+            </div>
+        </div>
+
+        <!-- Chat Messages Area -->
+        <div class="chat-messages" id="chatMessages" style="display: none;">
+            <!-- Messages injected here -->
+        </div>
+
+        <!-- Input Form -->
+        <div class="input-wrapper">
+            <form id="chatForm">
+                <button type="button" class="attach-btn" aria-label="Attach">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>
+                </button>
+                <input type="text" id="chatInput" placeholder="Share what's on your mind..." autocomplete="off" />
+                <button type="submit" class="send-btn" id="sendBtn" aria-label="Send">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>
+                </button>
+            </form>
+        </div>
+    </main>
+
+    <script>
+        const form = document.getElementById('chatForm');
+        const input = document.getElementById('chatInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const chatMessages = document.getElementById('chatMessages');
+        const greetingContainer = document.getElementById('greetingContainer');
+        let isFirstMessage = true;
+
+        async function submitQuery(queryText) {
+            const query = queryText.trim();
+            if (!query) return;
+
+            // Transition from greeting to chat
+            if (isFirstMessage) {
+                greetingContainer.style.display = 'none';
+                chatMessages.style.display = 'flex';
+                isFirstMessage = false;
+            }
+
+            // Append User Message
+            appendMessage(query, 'user');
+            input.value = '';
+            
+            // Append Loading Indicator
+            const typingId = 'typing-' + Date.now();
+            const skeletonHtml = `
+                <div class="skeleton-container" id="${typingId}-content">
+                    <div class="status-text" id="${typingId}-status">Searching your insights...</div>
+                    <div class="skeleton-line"></div>
+                    <div class="skeleton-line medium"></div>
+                    <div class="skeleton-line short"></div>
+                </div>
+            `;
+            appendMessage(skeletonHtml, 'assistant', typingId, true);
+            
+            // Cycle text logic for long queries
+            const statusMessages = [
+                "Reflecting on previous entries...",
+                "Discovering deep patterns...",
+                "Scanning related mental maps...",
+                "Synthesizing a gentle response...",
+                "Almost there..."
+            ];
+            let statusIdx = 0;
+            const statusInterval = setInterval(() => {
+                const el = document.getElementById(`${typingId}-status`);
+                if(el) {
+                    el.style.opacity = '0';
+                    setTimeout(() => {
+                        if (el) {
+                            el.innerText = statusMessages[statusIdx % statusMessages.length];
+                            el.style.opacity = '1';
+                            statusIdx++;
+                        }
+                    }, 500);
+                } else {
+                    clearInterval(statusInterval);
+                }
+            }, 6000);
+            
+            sendBtn.disabled = true;
+
+            try {
+                const response = await fetch('/api/query', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query })
+                });
+
+                const result = await response.json();
+                
+                // Remove Loading Indicator
+                document.getElementById(typingId).remove();
+                clearInterval(statusInterval);
+                
+                if (result.success) {
+                    // Remove GraphRAG data citations e.g. [Data: Entities (455); Relationships (110)]
+                    let formattedOutput = result.output.replace(/\[Data:[^\]]*\]/g, '');
+                    // Convert basic markdown formatting like **bold** to HTML
+                    formattedOutput = formattedOutput.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                    // Convert newlines to HTML breaks for proper paragraph spacing
+                    formattedOutput = formattedOutput.replace(/\n/g, '<br/>');
+                    
+                    appendMessage(formattedOutput, 'assistant', '', true);
+                } else {
+                    appendMessage(`Error: ${result.output}`, 'assistant');
+                }
+            } catch (err) {
+                document.getElementById(typingId).remove();
+                appendMessage(`Connection error: Ensure server.py is running. (${err.message})`, 'assistant');
+            } finally {
+                clearInterval(statusInterval);
+                sendBtn.disabled = false;
+                input.focus();
+            }
+        }
+
+        function appendMessage(text, role, id = '', isHtml = false) {
+            const row = document.createElement('div');
+            row.className = `message-row ${role}`;
+            if (id) row.id = id;
+
+            const bubble = document.createElement('div');
+            bubble.className = 'message-bubble';
+            
+            if (isHtml) {
+                bubble.innerHTML = text;
+            } else {
+                bubble.innerText = text;
+            }
+
+            row.appendChild(bubble);
+            chatMessages.appendChild(row);
+            
+            // Auto scroll down
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            submitQuery(input.value);
+        });
+    </script>
+</body>
+</html>
